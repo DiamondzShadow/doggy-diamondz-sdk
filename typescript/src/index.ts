@@ -59,18 +59,27 @@ export class DoggyDiamondz {
     const headers: Record<string, string> = { accept: "application/json" };
     if (this.key) headers["x-api-key"] = this.key;
     if (body !== undefined) headers["content-type"] = "application/json";
+    // The timeout covers the whole exchange, body included: a response that stalls mid-body still ends as a timeout.
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), this.timeoutMs);
+    const failed = (e: any) =>
+      ctl.signal.aborted || e?.name === "AbortError"
+        ? new DoggyDiamondzError(0, "timeout", `No complete answer within ${this.timeoutMs} ms.`)
+        : new DoggyDiamondzError(0, "network_error", String(e?.message ?? e));
     let res: Response;
+    let text: string;
     try {
-      res = await this.f(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal });
+      res = await this.f(url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal, redirect: "error" });
+      this.lastRateLimit = { limit: num(res.headers.get("x-ratelimit-limit")), remaining: num(res.headers.get("x-ratelimit-remaining")), reset: num(res.headers.get("x-ratelimit-reset")) };
+      text = await Promise.race([
+        res.text(),
+        new Promise<never>((_, reject) => ctl.signal.addEventListener("abort", () => reject(Object.assign(new Error("aborted"), { name: "AbortError" })), { once: true })),
+      ]);
     } catch (e: any) {
-      throw new DoggyDiamondzError(0, e?.name === "AbortError" ? "timeout" : "network_error", e?.name === "AbortError" ? `No answer within ${this.timeoutMs} ms.` : String(e?.message ?? e));
+      throw failed(e);
     } finally {
       clearTimeout(timer);
     }
-    this.lastRateLimit = { limit: num(res.headers.get("x-ratelimit-limit")), remaining: num(res.headers.get("x-ratelimit-remaining")), reset: num(res.headers.get("x-ratelimit-reset")) };
-    const text = await res.text();
     let json: any = null;
     try {
       json = text ? JSON.parse(text) : null;

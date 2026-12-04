@@ -28,7 +28,7 @@ from .types import (  # noqa: F401  (re-exported for type hints)
     Withdrawal,
 )
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 __all__ = ["DoggyDiamondz", "DoggyDiamondzError", "DEFAULT_BASE_URL", "__version__"]
 
 DEFAULT_BASE_URL = "https://launchpad-api.diamondz.one"
@@ -46,6 +46,17 @@ class DoggyDiamondzError(Exception):
 
     def __repr__(self) -> str:
         return f"DoggyDiamondzError(status={self.status}, code={self.code!r}, message={self.message!r})"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects: urllib would re-send our headers, including x-api-key, to the new location.
+    The API never redirects, so a redirect surfaces as an error instead of being followed."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # noqa: D401
+        return None
+
+
+_default_open = urllib.request.build_opener(_NoRedirect).open
 
 
 def _num(v: Optional[str]) -> Optional[int]:
@@ -102,7 +113,8 @@ class DoggyDiamondz:
     api_key: a partner or high-limit key; not needed for reads.
     base_url: defaults to the production API.
     timeout: seconds before a request gives up (default 30).
-    opener: a callable like urllib.request.urlopen, for tests or custom transports.
+    opener: a callable like urllib.request.urlopen, for tests or custom transports. The default refuses redirects,
+        so an API key is never re-sent to another location.
     """
 
     def __init__(self, api_key: Optional[str] = None, base_url: str = DEFAULT_BASE_URL, timeout: float = 30.0,
@@ -110,7 +122,7 @@ class DoggyDiamondz:
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.timeout = timeout
-        self._open = opener or urllib.request.urlopen
+        self._open = opener or _default_open
         self.last_rate_limit: RateLimit = {"limit": None, "remaining": None, "reset": None}
         self.dex = _Dex(self)
         self.partner = _Partner(self)
@@ -144,10 +156,17 @@ class DoggyDiamondz:
             payload = json.loads(raw) if raw else None
         except ValueError:
             payload = None
-        if status >= 400:
-            err = (payload or {}).get("error") if isinstance(payload, dict) else None
-            raise DoggyDiamondzError(status, (err or {}).get("code", "http_error"), (err or {}).get("message", f"HTTP {status}"),
-                                     _num(hdrs.get("retry-after")))
+        if status >= 300:  # 3xx: a refused redirect (see _NoRedirect) is an error too
+            err = payload.get("error") if isinstance(payload, dict) else None
+            if isinstance(err, dict):
+                code, message = str(err.get("code", "http_error")), str(err.get("message", f"HTTP {status}"))
+            elif isinstance(err, str):
+                code, message = "http_error", err
+            else:
+                code, message = "http_error", f"HTTP {status}"
+            if 300 <= status < 400:
+                code, message = "unexpected_redirect", f"The API answered with a redirect (HTTP {status}); it was not followed."
+            raise DoggyDiamondzError(status, code, message, _num(hdrs.get("retry-after")))
         return payload
 
     # ---------- baskets ----------
