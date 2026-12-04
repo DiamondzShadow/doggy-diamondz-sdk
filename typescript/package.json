@@ -1,6 +1,6 @@
 {
   "name": "@doggydiamondzvaultz/sdk",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "TypeScript SDK for the Doggy Diamondz API: live vault baskets, wallet positions, token safety checks, DEX prices and partner deposits.",
   "license": "MIT",
   "author": "Doggy Diamondz",

@@ -28,7 +28,7 @@ from .types import (  # noqa: F401  (re-exported for type hints)
     Withdrawal,
 )
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 __all__ = ["DoggyDiamondz", "DoggyDiamondzError", "DEFAULT_BASE_URL", "__version__"]
 
 DEFAULT_BASE_URL = "https://launchpad-api.diamondz.one"
