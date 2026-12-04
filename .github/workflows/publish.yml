@@ -1,7 +1,7 @@
 # Release both SDKs with trusted publishing: no npm or PyPI token is stored anywhere.
 # npm: the workflow stages the version; a maintainer approves it on npmjs.com (2FA) to make it public.
 # Trigger: push a tag like v1.2.0 (it must match typescript/package.json and python/pyproject.toml).
-# Lives at .github/workflows/publish.yml; npm and PyPI are configured to trust exactly this file in this repo.
+# npm and PyPI are configured to trust exactly this file in this repo.
 name: publish
 on:
   push:
