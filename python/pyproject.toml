@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doggy-diamondz"
+version = "1.2.1"
+description = "Python SDK for the Doggy Diamondz API: live vault baskets, wallet positions, token safety checks, DEX prices and partner deposits."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Doggy Diamondz" }]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["doggy-diamondz", "defi", "index", "basket", "vault", "dex", "swap", "base", "arbitrum", "robinhood-chain", "chainlink", "sdk"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://diamondzshadowmovies.gitbook.io/doggy-diamondz/developers/vault-api"
+Source = "https://github.com/DiamondzShadow/doggy-diamondz-sdk"
+
+[tool.setuptools]
+packages = ["doggy_diamondz"]
+
+[tool.setuptools.package-data]
+doggy_diamondz = ["py.typed"]

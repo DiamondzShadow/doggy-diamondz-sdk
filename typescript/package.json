@@ -1,0 +1,64 @@
+{
+  "name": "@doggydiamondzvaultz/sdk",
+  "version": "1.2.1",
+  "description": "TypeScript SDK for the Doggy Diamondz API: live vault baskets, wallet positions, token safety checks, DEX prices and partner deposits.",
+  "license": "MIT",
+  "author": "Doggy Diamondz",
+  "homepage": "https://diamondzshadowmovies.gitbook.io/doggy-diamondz/developers/vault-api",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DiamondzShadow/doggy-diamondz-sdk.git",
+    "directory": "typescript"
+  },
+  "keywords": [
+    "doggy-diamondz",
+    "defi",
+    "index",
+    "basket",
+    "vault",
+    "dex",
+    "swap",
+    "base",
+    "arbitrum",
+    "robinhood-chain",
+    "chainlink",
+    "sdk"
+  ],
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+    "test": "npm run build && node --test test/unit.test.mjs",
+    "test:live": "npm run build && node --test test/live.test.mjs",
+    "prepublishOnly": "npm test"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
