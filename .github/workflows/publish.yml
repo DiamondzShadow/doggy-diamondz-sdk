@@ -19,10 +19,11 @@ jobs:
     defaults: { run: { working-directory: typescript } }
     steps:
       - uses: actions/checkout@v4
+      # No registry-url here: it writes a placeholder token into .npmrc, which npm would try instead of the
+      # trusted-publishing login. npm reaches registry.npmjs.org by default.
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
-          registry-url: "https://registry.npmjs.org"
       - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1+; staging needs a recent npm 11
       - name: Version matches the tag
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
@@ -39,7 +40,7 @@ jobs:
       # Staged, not published: the release goes live only when a maintainer approves it on npmjs.com with 2FA.
       # Provenance is attached automatically.
       - if: steps.exists.outputs.already != 'true'
-        run: npm stage publish .
+        run: npm stage publish . --loglevel verbose
 
   pypi:
     runs-on: ubuntu-latest
@@ -59,3 +60,4 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: python/dist
+          skip-existing: true # re-running a release doesn't fail on files already uploaded
