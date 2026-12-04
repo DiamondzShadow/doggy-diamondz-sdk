@@ -1,13 +1,13 @@
-# doggy-diamondz
+# @doggydiamondzvaultz/sdk
 
 TypeScript SDK for the Doggy Diamondz API: live index baskets on Arbitrum, Base and Robinhood Chain, wallet positions, token safety checks, and prices on a 22-chain DEX. Every read works without a key. Partner keys build one-step deposits and withdrawals with your own fee.
 
 ```bash
-npm install doggy-diamondz
+npm install @doggydiamondzvaultz/sdk
 ```
 
 ```ts
-import { DoggyDiamondz } from "doggy-diamondz";
+import { DoggyDiamondz } from "@doggydiamondzvaultz/sdk";
 
 const dd = new DoggyDiamondz(); // reads need no key
 const { baskets } = await dd.baskets();

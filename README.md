@@ -11,13 +11,13 @@ Doggy Diamondz runs two things on-chain: the **Vault**, a set of index baskets o
 
 | | Install |
 |---|---|
-| TypeScript / JavaScript | `npm install doggy-diamondz` |
+| TypeScript / JavaScript | `npm install @doggydiamondzvaultz/sdk` |
 | Python | `pip install doggy-diamondz` |
 
 ## Thirty seconds
 
 ```ts
-import { DoggyDiamondz } from "doggy-diamondz";
+import { DoggyDiamondz } from "@doggydiamondzvaultz/sdk";
 
 const dd = new DoggyDiamondz();
 
