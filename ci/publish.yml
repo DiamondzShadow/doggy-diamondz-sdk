@@ -1,4 +1,5 @@
 # Release both SDKs with trusted publishing: no npm or PyPI token is stored anywhere.
+# npm: the workflow stages the version; a maintainer approves it on npmjs.com (2FA) to make it public.
 # Trigger: push a tag like v1.2.0 (it must match typescript/package.json and python/pyproject.toml).
 # Lives at .github/workflows/publish.yml; npm and PyPI are configured to trust exactly this file in this repo.
 name: publish
@@ -22,7 +23,7 @@ jobs:
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
-      - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1+
+      - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1+; staging needs a recent npm 11
       - name: Version matches the tag
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
       - name: Skip if this version is already on npm
@@ -35,8 +36,10 @@ jobs:
         run: npm ci
       - if: steps.exists.outputs.already != 'true'
         run: npm test
+      # Staged, not published: the release goes live only when a maintainer approves it on npmjs.com with 2FA.
+      # Provenance is attached automatically.
       - if: steps.exists.outputs.already != 'true'
-        run: npm publish # provenance is attached automatically
+        run: npm stage publish .
 
   pypi:
     runs-on: ubuntu-latest
