@@ -63,3 +63,17 @@ test("non-JSON failures still give a status", async () => {
   const f = async () => new Response("bad gateway", { status: 502 });
   await assert.rejects(new DoggyDiamondz({ fetch: f }).baskets(), (e) => e instanceof DoggyDiamondzError && e.status === 502 && e.code === "http_error");
 });
+
+test("a body that stalls ends as a timeout, not a hang", async () => {
+  const f = async (_url, init) =>
+    new Response(new ReadableStream({ start() { /* never enqueues, never closes */ } }), { status: 200, headers: { "content-type": "application/json" } });
+  const t0 = Date.now();
+  await assert.rejects(new DoggyDiamondz({ fetch: f, timeoutMs: 150 }).baskets(), (e) => e instanceof DoggyDiamondzError && e.code === "timeout");
+  assert.ok(Date.now() - t0 < 2000);
+});
+
+test("requests refuse redirects (an API key is never re-sent elsewhere)", async () => {
+  const { f, calls } = fakeFetch(200, { updatedAt: 1, baskets: [] });
+  await new DoggyDiamondz({ fetch: f, apiKey: "ddv_x" }).baskets();
+  assert.equal(calls[0].init.redirect, "error");
+});

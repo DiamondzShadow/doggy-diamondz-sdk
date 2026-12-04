@@ -69,6 +69,50 @@ class Unit(unittest.TestCase):
             dd.baskets()
         self.assertEqual((cm.exception.status, cm.exception.code, cm.exception.retry_after), (429, "rate_limited", 12))
 
+    def test_string_error_body_is_still_our_error(self):
+        dd = DoggyDiamondz(opener=opener(500, {"error": "boom"}))
+        with self.assertRaises(DoggyDiamondzError) as cm:
+            dd.baskets()
+        self.assertEqual((cm.exception.status, cm.exception.code, cm.exception.message), (500, "http_error", "boom"))
+
+    def test_non_dict_json_error_body(self):
+        dd = DoggyDiamondz(opener=opener(502, ["unexpected"]))
+        with self.assertRaises(DoggyDiamondzError) as cm:
+            dd.baskets()
+        self.assertEqual(cm.exception.code, "http_error")
+
+    def test_default_transport_refuses_redirects(self):
+        """A redirect must not be followed (it would carry x-api-key elsewhere); it surfaces as an error."""
+        import http.server
+        import threading
+        seen = {"other": 0}
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                if self.path.startswith("/v1/"):
+                    self.send_response(302)
+                    self.send_header("Location", f"http://127.0.0.1:{self.server.server_port}/elsewhere")
+                    self.end_headers()
+                else:
+                    seen["other"] += 1
+                    self.send_response(200)
+                    self.end_headers()
+                    self.wfile.write(b"{}")
+
+            def log_message(self, *a):
+                pass
+
+        srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        try:
+            dd = DoggyDiamondz(api_key="ddv_secret", base_url=f"http://127.0.0.1:{srv.server_port}")
+            with self.assertRaises(DoggyDiamondzError) as cm:
+                dd.baskets()
+            self.assertEqual(cm.exception.code, "unexpected_redirect")
+            self.assertEqual(seen["other"], 0)
+        finally:
+            srv.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()
