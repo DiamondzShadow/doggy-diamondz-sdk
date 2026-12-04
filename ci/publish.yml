@@ -25,9 +25,18 @@ jobs:
       - run: npm install -g npm@latest # trusted publishing needs npm 11.5.1+
       - name: Version matches the tag
         run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
-      - run: npm ci
-      - run: npm test
-      - run: npm publish # provenance is attached automatically
+      - name: Skip if this version is already on npm
+        id: exists
+        run: |
+          if npm view "$(node -p "require('./package.json').name")@$(node -p "require('./package.json').version")" version >/dev/null 2>&1; then
+            echo "already=true" >> "$GITHUB_OUTPUT"; echo "This version is already published; skipping npm."
+          fi
+      - if: steps.exists.outputs.already != 'true'
+        run: npm ci
+      - if: steps.exists.outputs.already != 'true'
+        run: npm test
+      - if: steps.exists.outputs.already != 'true'
+        run: npm publish # provenance is attached automatically
 
   pypi:
     runs-on: ubuntu-latest
