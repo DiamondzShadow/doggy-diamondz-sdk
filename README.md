@@ -74,7 +74,8 @@ Robinhood Chain baskets hold Robinhood Stock Tokens and are not open to US perso
 
 - [Vault API reference](https://diamondzshadowmovies.gitbook.io/doggy-diamondz/developers/vault-api), with a live Try it for every endpoint
 - [Vault litepaper](https://diamondzshadowmovies.gitbook.io/doggy-diamondz/vault-papers/litepaper) and [whitepaper](https://diamondzshadowmovies.gitbook.io/doggy-diamondz/vault-papers/whitepaper)
-- The vault: [bridge.diamondz.one](https://bridge.diamondz.one) · The DEX: [dex.diamondz.one](https://dex.diamondz.one)
+- [Smart contracts](https://github.com/DiamondzShadow/doggy-diamondz-contracts): baskets, zapper, bonds, oracles, with Foundry tests
+- The vault: [vault.diamondz.one](https://vault.diamondz.one) · The DEX: [dex.diamondz.one](https://dex.diamondz.one)
 - [OpenAPI 3.1 spec](https://launchpad-api.diamondz.one/v1/openapi.json)
 
 MIT licensed.
